@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Student extends Model
 {
-    protected $fillable = ['user_id', 'department_id', 'roll_number', 'semester'];
+    protected $fillable = [
+        'user_id',
+        'department_id',
+        'roll_number',
+        'semester',
+        'status',
+        'current_session',
+    ];
 
     public function user()
     {
@@ -21,7 +28,16 @@ class Student extends Model
     public function courses()
     {
         return $this->belongsToMany(Course::class, 'enrollments')
-                    ->withPivot('grade')
-                    ->withTimestamps();
+            ->withPivot(['id', 'grade', 'academic_session', 'is_archived'])
+            ->wherePivot('is_archived', false)
+            ->withTimestamps();
+    }
+
+    public function archivedCourses()
+    {
+        return $this->belongsToMany(Course::class, 'enrollments')
+            ->withPivot(['id', 'grade', 'academic_session', 'is_archived'])
+            ->wherePivot('is_archived', true)
+            ->withTimestamps();
     }
 }
